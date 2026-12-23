@@ -10,5 +10,5 @@
     <use href="#pine" x="440" y="67"/><use href="#pine" x="450" y="65"/><use href="#pine" transform="translate(459 50) scale(1.55)"/><use href="#pine" x="467" y="55"/><use href="#pine" transform="translate(477 27) scale(2.05)"/>
   </g>
   <g fill="#547ca0"><path d="M19 44h1v1h-1zM109 78h1v1h-1zM212 50h1v1h-1zM233 34h1v1h-1zM422 44h1v1h-1zM366 61h1v1h-1z"/></g>
-  <use href="#star" x="222" y="21"/><use href="#star" x="453" y="15"/><use href="#star" x="144" y="73"/>
+  <use href="#star" x="222" y="21"/><use href="#star" x="453" y="15"/>
 </svg>
