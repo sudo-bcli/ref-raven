@@ -1,0 +1,155 @@
+#app.asset-panel {
+  display: flex;
+  flex-direction: column;
+  background: #191b20;
+  color: #ededf3;
+  position: relative;
+  border: 1px solid #ffffff21;
+  font-size: 13px;
+}
+.asset-header, .asset-panel footer, .asset-filter { display: flex; align-items: center; gap: 9px; }
+.asset-header {
+  flex: none;
+  height: 49px;
+  padding: 0 8px 0 15px;
+  background: #212329;
+  border-bottom: 1px solid #ffffff12;
+  app-region: drag;
+}
+.asset-header > svg, .asset-panel footer svg, .asset-drop { color: var(--orange); }
+.asset-header strong { margin-right: auto; font-size: 14px; font-weight: 600; }
+.asset-header button { margin-left: -6px; }
+.asset-header button:hover { background: #c74144; }
+.asset-body {
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.asset-body h2 { margin: 0 0 9px; color: #b8b9c1; font-size: 12px; font-weight: 500; }
+.asset-samples {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 18px;
+}
+.asset-samples button, .asset-row {
+  flex-direction: column;
+  background: radial-gradient(ellipse at top, #3c404b, #25272e);
+  border: 1px solid #ffffff14;
+  border-radius: 10px;
+  padding: 4px 4px 7px;
+  height: auto;
+  gap: 0;
+  font-size: 12px;
+  min-width: 0;
+  overflow: hidden;
+}
+.asset-samples button:hover, .asset-samples button[aria-pressed="true"],
+.asset-row:hover, .asset-row[aria-pressed="true"] { border-color: var(--orange); }
+.asset-thumb {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  height: clamp(54px, 13vh, 84px);
+  pointer-events: none;
+  color: #8d94a4;
+}
+.asset-thumb img { width: 100%; height: 100%; object-fit: contain; }
+.asset-thumb svg { width: 23px; height: 23px; stroke-width: 1.5; }
+.asset-thumb[data-state="ready"] svg { display: none; }
+.asset-thumb[data-state="failed"]::after { content: var(--no-preview); font-size: 11px; }
+@media (prefers-reduced-motion: no-preference) {
+  .asset-thumb[data-state="loading"] svg { animation: preview-loading .8s ease-in-out alternate infinite; }
+}
+@keyframes preview-loading { from { opacity: .45; } to { opacity: 1; } }
+.asset-location { display: flex; gap: 4px; align-items: center; }
+.asset-location button:not(#asset-choose) { color: #c6c8d0; }
+.asset-location button:disabled { cursor: wait; opacity: .6; }
+#asset-choose, .asset-filter {
+  width: 100%;
+  flex: none;
+  min-height: 36px;
+  background: #282b33;
+  border: 1px solid #ffffff1f;
+  border-radius: 8px;
+  padding: 0 11px;
+}
+#asset-choose { color: #ffbc77; min-width: 0; flex: 1; }
+#asset-choose:hover { background: #37353a; border-color: #ffad5377; }
+#asset-choose span, .asset-row span > * { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.asset-filter { margin: 8px 0; color: #979ca8; background: #121418; }
+.asset-filter:focus-within { border-color: var(--orange); }
+.asset-filter svg, .asset-panel footer svg { width: 15px; height: 15px; }
+.asset-filter input {
+  padding: 0;
+  color: #e9e9ef;
+  background: transparent;
+  outline: none;
+  border: none;
+  min-width: 0;
+  flex: 1;
+  cursor: text;
+}
+.asset-filter output { font-size: 11px; font-variant-numeric: tabular-nums; }
+.asset-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 8px;
+  min-height: 72px;
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #525763 transparent;
+  padding: 2px;
+  margin: -2px;
+}
+.asset-row {
+  width: 100%;
+  padding: 7px 8px;
+  gap: 5px;
+}
+.asset-row .asset-thumb { height: clamp(72px, 12.6vh, 100px); }
+.asset-row span { width: 100%; min-width: 0; }
+.asset-row strong, .asset-row small { display: block; font-weight: 500; }
+.asset-row small { font-size: 11px; color: #a8abb6; font-weight: 400; }
+.asset-more { grid-column: 1 / -1; width: 100%; color: var(--orange); }
+.asset-empty, .asset-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px dashed #ffffff26;
+  border-radius: 10px;
+  padding: 16px;
+  text-align: center;
+  font-size: 12px;
+}
+.asset-empty { flex: 1; margin-top: 12px; color: #a7aab6; }
+.asset-empty > svg, .asset-drop > svg { width: 33px; height: 33px; stroke-width: 1.4; margin-bottom: 6px; }
+.asset-empty strong { font-size: 13px; font-weight: 500; color: #e0e1e6; }
+.asset-empty small { margin-top: 6px; color: #acafba; }
+.asset-panel footer { flex: none; padding: 11px 15px; font-size: 12px; color: #bdc0cc; border-top: 1px solid #ffffff12; }
+.asset-drop { position: absolute; inset: 55px 10px 10px; background: #27231df5; border-color: var(--orange); pointer-events: none; }
+/* 短窗口中切为带缩略图的横向行，至少能完整看清一个模型及其文件名。 */
+@media (max-height: 560px) {
+  .asset-list { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+  .asset-row { flex-direction: row; text-align: left; gap: 12px; }
+  .asset-row .asset-thumb { width: 68px; height: 48px; }
+  .asset-row .asset-thumb[data-state="failed"]::after { display: none; }
+  .asset-row span { flex: 1; }
+  .asset-body { padding-block: 9px; }
+  .asset-samples { margin-bottom: 10px; }
+  .asset-empty { padding: 8px; gap: 3px; }
+  .asset-empty > svg { display: none; }
+  .asset-panel footer { padding-block: 7px; }
+}

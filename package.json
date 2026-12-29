@@ -1,35 +1,60 @@
 {
   "name": "ref-raven",
   "productName": "Ref Raven",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Transparent 3D reference overlay and image board for artists",
   "type": "module",
-  "main": "electron/main.cjs",
+  "main": "dist/electron/main.cjs",
   "scripts": {
-    "build": "vite build",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.electron.json --noEmit",
+    "build": "tsc -p tsconfig.json && vite build && tsc -p tsconfig.electron.json",
+    "build:demo": "node --experimental-strip-types scripts/build-demo.mts",
     "start": "npm run build && electron .",
-    "test": "node --test",
+    "test": "npm run typecheck && node --experimental-strip-types --test \"test/*.test.ts\"",
     "test:app": "npm run build && electron . --smoke-test",
-    "package": "npm run build && install-electron && electron-builder --win dir"
+    "test:showcase": "npm run build && electron . --showcase-test",
+    "package": "npm run build && install-electron && electron-builder --win dir --publish never"
   },
   "devDependencies": {
-    "fflate": "0.8.4",
-    "lucide": "1.96.0",
-    "three": "0.188.0",
+    "@types/node": "24.19.5",
+    "@types/three": "0.188.0",
+    "@webgpu/types": "0.1.74",
     "electron": "45.8.2",
     "electron-builder": "26.18.0",
+    "fflate": "0.8.4",
+    "gifenc": "1.0.3",
+    "lucide": "1.96.0",
+    "mp4-muxer": "5.2.2",
+    "three": "0.188.0",
+    "typescript": "5.9.3",
     "vite": "8.4.5"
   },
   "build": {
     "appId": "app.refraven.desktop",
     "electronDist": "node_modules/electron/dist",
-    "directories": { "output": "release" },
-    "files": ["dist/**/*", "electron/**/*", "!node_modules/**/*"],
-    "extraFiles": [
-      { "from": "dist/THIRD-PARTY.md", "to": "THIRD-PARTY.md" },
-      { "from": "licenses", "to": "licenses" }
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "!dist/scripts/**/*",
+      "electron/icon.png",
+      "!node_modules/**/*"
     ],
-    "win": { "signExecutable": false, "icon": "electron/icon.png" }
+    "extraFiles": [
+      {
+        "from": "dist/THIRD-PARTY.md",
+        "to": "THIRD-PARTY.md"
+      },
+      {
+        "from": "licenses",
+        "to": "licenses"
+      }
+    ],
+    "win": {
+      "signExecutable": false,
+      "icon": "electron/icon.png"
+    }
   }
 }

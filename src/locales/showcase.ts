@@ -1,0 +1,53 @@
+import { common } from '../../shared/language.ts'
+import type { Messages } from '../i18n.ts'
+import { board } from './board.ts'
+import { overlay } from './overlay.ts'
+import { shortcuts } from './shortcuts.ts'
+
+// 短标签用于窄侧栏，完整的操作说明通过 title 与 aria-label 提供。
+export const showcaseText = {
+  title: common.showcase, cancel: board.cancel, maximize: board.maximize, minimize: overlay.minimize,
+  reset: overlay.resetView, loading: overlay.loading,
+  defaults: shortcuts.defaults,
+  forget: ['清除本机保存的背景副本','保存した背景のコピーを削除','Remove the local background copy','저장된 배경 사본 삭제','Eliminar la copia local del fondo','Удалить локальную копию фона'],
+  clearFailed: ['无法清除背景副本，请重试','背景のコピーを削除できませんでした','Could not remove the background copy. Try again.','배경 사본을 삭제할 수 없습니다.','No se pudo borrar la copia del fondo.','Не удалось удалить копию фона.'],
+  unavailable: ['无法恢复自定义背景，请重新选择图片','背景画像を復元できません。選び直してください。','Could not restore the background. Choose the image again.','배경을 복원할 수 없습니다. 이미지를 다시 선택하세요.','No se pudo recuperar el fondo. Elige la imagen de nuevo.','Не удалось восстановить фон. Выберите изображение заново.'],
+  temporary: ['背景仅在本次打开时可用，无法保存本地副本','背景は今回のみ有効です。コピーを保存できません。','The background is available for this session only. A local copy could not be saved.','배경을 저장할 수 없어 이번 세션에만 적용됩니다.','El fondo estará disponible solo durante esta sesión.','Фон доступен только в этом сеансе. Не удалось сохранить копию.'],
+  present: ['纯画面预览 (F11)，按 Esc 或双击返回','プレビューのみ (F11)、Esc またはダブルクリックで戻る','Clean preview (F11) · Esc or double-click to return','화면만 보기 (F11) · Esc 또는 더블 클릭으로 돌아가기','Vista limpia (F11) · Esc o doble clic para volver','Скрыть интерфейс (F11) · Esc или двойной щелчок для выхода'],
+  png: ['保存当前画面和背景 (Ctrl+S)','現在のフレームを背景付きで保存 (Ctrl+S)','Save this frame with background (Ctrl+S)','배경과 현재 프레임 저장 (Ctrl+S)','Guardar fotograma con fondo (Ctrl+S)','Сохранить кадр с фоном (Ctrl+S)'],
+  close: ['关闭展示模式','ショーケースを閉じる','Close Showcase','쇼케이스 닫기','Cerrar exhibición','Закрыть демонстрацию'],
+  preview: ['转台预览','ターンテーブルのプレビュー','Turntable preview','턴테이블 미리보기','Vista previa del giro','Предпросмотр вращения'],
+  play: ['播放 (空格)','再生 (スペース)','Play (Space)','재생 (스페이스)','Reproducir (Espacio)','Воспроизвести (Пробел)'],
+  pause: ['暂停 (空格)','一時停止 (スペース)','Pause (Space)','일시 정지 (스페이스)','Pausa (Espacio)','Пауза (Пробел)'],
+  angle: ['旋转角度','回転角度','Rotation angle','회전 각도','Ángulo de giro','Угол поворота'],
+  hint: ['拖动调整视角 · 右键平移 · 滚轮缩放','ドラッグで回転 · 右ボタンで移動 · ホイールで拡大縮小','Drag to orbit · Right-drag to pan · Scroll to zoom','드래그로 회전 · 우클릭으로 이동 · 휠로 확대/축소','Arrastra para girar · Botón derecho para mover · Rueda para acercar','Поворот мышью · ПКМ для сдвига · Колесо для масштаба'],
+  backdrop: ['背景','背景','Background','배경','Fondo','Фон'],
+  studio: ['深色摄影棚','ダークスタジオ','Dark studio','어두운 스튜디오','Estudio oscuro','Тёмная студия'],
+  mist: ['柔光摄影棚','ソフトライト','Soft light','부드러운 조명','Luz suave','Мягкий свет'],
+  sunset: ['落日山谷','夕暮れの谷','Sunset valley','노을 계곡','Valle al atardecer','Закат в горах'],
+  color: ['自定义颜色','カスタムカラー','Custom color','사용자 지정 색상','Color personalizado','Свой цвет'],
+  image: ['自定义图片','カスタム画像','Custom image','사용자 이미지','Imagen propia','Своё изображение'],
+  choose: ['选择或拖入图片','画像を選択またはドロップ','Choose or drop an image','이미지 선택 또는 드롭','Elige o arrastra una imagen','Выбрать или перетащить файл'],
+  cover: ['铺满','全面','Fill','채우기','Rellenar','Заполнить'],
+  contain: ['适应','全体','Fit','맞춤','Ajustar','Вписать'],
+  turn: ['自动转台','ターンテーブル','Turntable','자동 회전','Giro automático','Автовращение'],
+  axis: ['旋转轴','回転軸','Rotation axis','회전축','Eje de giro','Ось вращения'],
+  axisX: ['绕 X 轴旋转','X 軸を中心に回転','Rotate around the X axis','X축 기준 회전','Girar sobre el eje X','Вращать вокруг оси X'],
+  axisY: ['绕 Y 轴旋转','Y 軸を中心に回転','Rotate around the Y axis','Y축 기준 회전','Girar sobre el eje Y','Вращать вокруг оси Y'],
+  axisZ: ['绕 Z 轴旋转','Z 軸を中心に回転','Rotate around the Z axis','Z축 기준 회전','Girar sobre el eje Z','Вращать вокруг оси Z'],
+  speed: ['每圈时长','1 回転の時間','Time per turn','회전 시간','Tiempo por vuelta','Время оборота'],
+  seconds: ['{n} 秒','{n} 秒','{n} s','{n}초','{n} s','{n} с'],
+  direction: ['方向','方向','Direction','방향','Dirección','Направление'],
+  left: ['反向旋转','逆方向に回転','Reverse rotation','역방향 회전','Giro inverso','Вращать в обратном направлении'],
+  right: ['正向旋转','順方向に回転','Forward rotation','정방향 회전','Giro directo','Вращать в прямом направлении'],
+  output: ['导出设置','書き出し設定','Export settings','내보내기 설정','Ajustes de exportación','Параметры экспорта'],
+  ratio: ['画幅','縦横比','Aspect ratio','화면 비율','Proporción','Пропорции'],
+  size: ['尺寸','サイズ','Size','크기','Tamaño','Размер'],
+  fps: ['帧率','フレームレート','Frame rate','프레임 속도','Fotogramas/s','Частота кадров'],
+  export: ['导出 {format}','{format} を書き出す','Export {format}','{format} 내보내기','Exportar {format}','Экспорт в {format}'],
+  saved: ['已导出 {format}','{format} を書き出しました','{format} exported','{format} 내보내기 완료','{format} exportado','{format} экспортирован'],
+  working: ['正在导出 {format}','{format} を書き出し中','Exporting {format}','{format} 내보내는 중','Exportando {format}','Экспорт в {format}'],
+  busy: ['请先完成或取消当前导出','書き出しを完了または中止してください','Finish or cancel the current export first.','내보내기를 완료하거나 취소하세요.','Finaliza o cancela la exportación actual.','Дождитесь завершения экспорта или отмените его.'],
+  unsupported: ['此设备无法编码 H.264，请改用 GIF','H.264 を使用できません。GIF をお試しください。','H.264 encoding is unavailable. Try GIF.','H.264 인코딩을 지원하지 않습니다. GIF를 사용하세요.','H.264 no disponible. Prueba con GIF.','Кодирование H.264 недоступно. Попробуйте GIF.'],
+  failed: ['导出失败，请检查保存位置或降低分辨率后重试','書き出しに失敗しました。保存先を確認するか解像度を下げてください。','Export failed. Check the destination or try a smaller size.','내보내기 실패. 저장 위치를 확인하거나 해상도를 낮추세요.','Error al exportar. Comprueba el destino o reduce el tamaño.','Ошибка экспорта. Проверьте путь или уменьшите размер.'],
+} satisfies Messages

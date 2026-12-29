@@ -1,0 +1,57 @@
+/* 控件和成片共用画布尺寸，分开合成。只有工具条接受点击，环由几何命中检测处理。 */
+.rotation-gizmo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  container-type: inline-size;
+}
+.rotation-gizmo .rotation-rings { position: absolute; inset: 0; width: 100%; height: 100%; }
+canvas.rotation-hot { cursor: crosshair !important; }
+.rotation-hud {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  padding: 4px;
+  border: var(--border);
+  border-radius: 12px;
+  background: var(--chrome);
+  box-shadow: var(--shadow);
+  font-size: 12px;
+  pointer-events: auto;
+}
+.overlay .rotation-hud { top: 74px; }
+/* 复制成功提示与角度读数可能同时出现。给读数留出顶部，提示靠近复制按钮。 */
+.overlay:has(.rotation-gizmo:not([hidden])) + #toast { top: auto; bottom: 78px; }
+.rotation-hud button { height: 27px; min-width: 28px; padding: 0 7px; border-radius: 7px; }
+.rotation-hud .rotation-space { color: #e7e9f0; }
+.rotation-hud [data-rotate=x] { --axis: #ff8391; }
+.rotation-hud [data-rotate=y] { --axis: #9fe87b; }
+.rotation-hud [data-rotate=z] { --axis: #77baff; }
+.rotation-hud button[data-rotate] { font-weight: 700; color: var(--axis); }
+.rotation-hud button[data-rotate]:is(.over,:hover) { background: color-mix(in srgb, var(--axis) 18%, transparent); }
+.rotation-hud button[data-rotate][aria-pressed=true] { background: var(--axis); color: #11131b; }
+.rotation-readout {
+  min-width: 50px;
+  padding-inline: 7px;
+  border-left: 1px solid #ffffff2e;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+@media (max-height: 450px), (max-width: 510px) {
+  .overlay .rotation-hud { top: 64px; }
+}
+@container (max-width: 425px) {
+  .rotation-hud { gap: 1px; padding: 3px; font-size: 11px; }
+  .rotation-hud button { min-width: 22px; height: 23px; padding-inline: 4px; }
+  .rotation-readout { min-width: 38px; padding-inline: 4px; }
+}
+@container (max-width: 205px) {
+  .rotation-hud { flex-wrap: wrap; justify-content: center; min-width: min(98%, 134px); }
+  .rotation-readout { border-left: none; }
+}

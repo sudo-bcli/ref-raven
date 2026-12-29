@@ -1,0 +1,96 @@
+#edit-shortcuts {
+  width: 100%;
+  justify-content: flex-start;
+  border: var(--border);
+  background: #ffffff08;
+}
+#edit-shortcuts:hover { background: #ffffff17; }
+#edit-shortcuts svg:last-child { margin-left: auto; width: 15px; color: #b7b9c2; }
+
+/* 只让动作列表滚动。窗口缩到最小时，录入提示、取消和应用仍留在可见区域。 */
+.shortcut-editor {
+  width: min(476px, 100vw - 24px);
+  max-width: none;
+  max-height: min(686px, 100vh - 24px);
+  padding: 0;
+  margin: auto;
+  border: var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  color: #f5f5f6;
+  background: #202126;
+  box-shadow: 0 12px 40px #0005;
+  app-region: no-drag;
+}
+.shortcut-editor[open] { display: flex; flex-direction: column; }
+.shortcut-editor::backdrop { background: #090a1066; }
+.shortcut-editor header, .shortcut-editor footer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding: 12px 16px;
+  gap: 9px;
+}
+.shortcut-editor header { padding-bottom: 4px; }
+.shortcut-editor header > svg { color: var(--orange); width: 20px; height: 20px; }
+.shortcut-editor h2 { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.3; }
+#shortcut-defaults { margin-left: auto; gap: 5px; font-size: 12px; color: #bfc0ca; }
+#shortcut-defaults svg { width: 15px; height: 15px; }
+.shortcut-editor footer { border-top: var(--border); justify-content: flex-end; }
+.shortcut-editor footer button { min-width: 78px; }
+.shortcut-editor button:disabled { opacity: .5; cursor: default; }
+.shortcut-status {
+  flex: none;
+  margin: 0;
+  padding: 0 16px 12px;
+  color: #bcbec8;
+  font-size: 12px;
+  border-bottom: var(--border);
+  overflow-wrap: anywhere;
+}
+.shortcut-status[data-error="true"] { color: #ffab9b; }
+.shortcut-list {
+  min-height: 0;
+  padding: 6px 8px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff36 transparent;
+  overscroll-behavior: contain;
+}
+.shortcut-list button {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  height: auto;
+  min-height: 40px;
+  text-align: left;
+  padding-block: 6px;
+  gap: 12px;
+  white-space: normal;
+  line-height: 1.4;
+}
+.shortcut-list button:focus-visible { outline-offset: -2px; }
+.shortcut-list span { min-width: 0; overflow-wrap: anywhere; }
+.shortcut-list kbd {
+  flex: none;
+  min-width: 30px;
+  padding: 3px 8px;
+  text-align: center;
+  background: #ffffff0c;
+  border: var(--border);
+  border-radius: 6px;
+  font: 500 12px/1.45 "Segoe UI", "Microsoft YaHei UI", sans-serif;
+  white-space: nowrap;
+}
+.shortcut-list [data-changed="true"] kbd { color: var(--orange); }
+.shortcut-list [aria-pressed="true"] kbd { border-color: var(--orange); }
+
+@media (max-width: 410px), (max-height: 400px) {
+  .shortcut-editor { border-radius: 12px; }
+  .shortcut-editor header, .shortcut-editor footer { padding: 6px 10px; gap: 6px; }
+  .shortcut-editor header { padding-bottom: 2px; }
+  .shortcut-editor h2 { font-size: 14px; }
+  .shortcut-editor .shortcut-status { padding: 0 10px 7px; }
+  .shortcut-list { padding: 4px; }
+  .shortcut-list button { min-height: 34px; padding-block: 4px; font-size: 12px; }
+}

@@ -1,0 +1,28 @@
+/* 各个窗口共用同一尺寸的入口。保留原生选择框的命中区域和键盘焦点，
+   图标下方的控件必须从 Electron 标题栏的可拖动区域中排除。 */
+.language-slot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 7px;
+  color: #d1d2d8;
+  app-region: no-drag;
+}
+.language-slot:hover { background: #ffffff15; color: white; }
+.language-slot:has(select:focus-visible) { outline: 2px solid var(--orange); }
+.language-slot svg { width: 17px; height: 17px; pointer-events: none; }
+.language-slot select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  opacity: 0;
+  font: inherit;
+  color-scheme: dark;
+  app-region: no-drag;
+}
+.language-slot option { background: #22242a; color: #f5f5f6; }

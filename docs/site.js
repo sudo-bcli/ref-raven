@@ -1,81 +1,86 @@
 const $ = selector => document.querySelector(selector)
 const $$ = selector => Array.from(document.querySelectorAll(selector))
-const labels = {
-  title: ['Ref Raven · 透明 3D 绘画参考窗', 'Ref Raven · A transparent 3D overlay for artists'],
-  features: ['功能展示', 'Features'], install:['下载安装', 'Install'], guide:['使用指南', 'Guide'],
-  faq:['常见问题', 'FAQ'], home:['个人主页','Homepage'], back:['返回个人主页','Back to homepage'],
-  menu:['导航菜单','Navigation menu'], tagline:['把 3D 参考叠在画布上','3D references over your canvas'],
-  intro:['拖入模型，转到合适的角度。复制透明 PNG 到 Krita，或锁定悬浮窗，直接沿着轮廓描线。','Drop in a model and find your angle. Paste a transparent PNG into Krita, or lock the overlay and trace the silhouette on your canvas.'],
-  download:['下载 Windows 版','Download for Windows'], source:['查看源码','View source'],
-  live:['实时预览','LIVE PREVIEW'], drag:['拖动箱子，试试不同角度','Drag the case to rotate'],
-  canvas:['示例箱子，可拖动旋转','Interactive 3D case, drag to rotate'],
-  normal:['原材质','Color'], clay:['白模','Clay'], wire:['线框','Wire'],
-  less:['缩小','Zoom out'], more:['放大','Zoom in'], reset:['重置角度和缩放','Reset view'],
-  export:['下载当前视角的透明 PNG','Download this view as a transparent PNG'],
-  error:['当前浏览器无法启动 3D 预览，已切换为软件截图。','3D preview unavailable. Showing an app screenshot.'],
-  featureTitle:['从摆放参考到落笔','From reference to first stroke'],
-  enlarge:['放大查看截图','Enlarge screenshot'], close:['关闭','Close'],
-  requirements:['Windows x64 · 需要支持 WebGL 2 的显卡驱动。','Windows x64 · Requires a graphics driver with WebGL 2 support.'],
-  release:['查看 GitHub Release','View GitHub release'], portable:['解压后直接运行','Unzip and launch'],
-  unpack:['下载 Windows 压缩包，解压整个文件夹，双击 win-unpacked 中的 Ref Raven.exe。移动时请保留同目录下的所有文件。','Extract the entire Windows ZIP. Open win-unpacked and double-click Ref Raven.exe. Keep the folder together if you move it.'],
-  access:['此版本未签名。请从项目的 GitHub Releases 页面获取压缩包。','This build is unsigned. Download it from the project’s GitHub Releases page.'],
-  build:['从源码启动','Run from source'],
-  buildNote:['准备好 Node.js 22.12+ 和 npm，在仓库根目录依次运行以下命令。','Install Node.js 22.12+ and npm, then run these commands in the repository root.'],
-  pack:['要重新生成 Windows 应用目录，运行 npm run package。','Run npm run package to build the Windows application folder.'],
-  guideTitle:['第一次在 Krita 中使用','Your first session in Krita'], hotkeys:['快捷键速查','Keyboard shortcuts']
+const languages = window.ravenGuide
+const picker = $('#lang')
+const images = ['overlay.png', 'krita-paste.jpeg', 'board.png']
+let current = 0
+
+// 来自分享链接、浏览器和本地存储的语言都可能包含地区或脚本名，例如 es-MX、zh-Hans。
+// 只接受语言表自己的键，未知值统一回退到英语。分享链接只改变本页，不改写已保存的偏好。
+function preferredLanguage() {
+  let requested = new URLSearchParams(location.search).get('lang')
+  try { requested ||= localStorage.getItem('raven-language') } catch { /* 隐私模式可能禁用存储。 */ }
+  const code = (requested || navigator.language || 'en').trim().toLowerCase().split(/[-_]/, 1)[0]
+  return Object.hasOwn(languages, code) ? code : 'en'
 }
-const photos = [
-  ['overlay.png', ['透明悬浮窗','Transparent overlay'],
-    ['自由旋转、平移和缩放。切换正交视图检查比例，或用白模、线框和剪影看清结构。','Rotate, pan and zoom. Check proportions in orthographic view, or study the form in clay, wireframe or silhouette mode.']],
-  ['krita-paste.jpeg', ['粘贴到 Krita','Paste into Krita'],
-    ['复制 PNG 后在 Krita 按 Ctrl+V。图中已隐藏白色背景层，棋盘格标出了粘贴图层的透明区域。','Copy a PNG and press Ctrl+V in Krita. With the white layer hidden, the checkerboard shows the transparent area around the pasted model.']],
-  ['board.png', ['多图参考板','Reference board'],
-    ['在另一个窗口排放图片和模型。双击模型调整角度，再把选中的参考送回悬浮窗。用 .raven 文件保存整组素材与排版。','Arrange images and models in a second window. Double-click a model to edit its view, then send it to the overlay. Save the assets and layout together in a .raven file.']]
-]
-let lang = 0, current = 0
-const get = name => labels[name][lang]
+
+// 仅初始化一次固定骨架。翻译内容全部通过 textContent 或属性写入，
+// 让语言切换保留原有 DOM、焦点、FAQ 开合状态和截图选择。
+function buildGuide() {
+  const { steps, shortcuts, faq } = languages.en
+  $('#choices').innerHTML = images.map((_, i) =>
+    `<button type="button"><span>0${i + 1}</span><strong></strong><small></small></button>`).join('')
+  $$('#choices button').forEach((button, i) => button.onclick = () => photo(i))
+  $('#steps').innerHTML = '<li><h3></h3><p></p></li>'.repeat(steps.length)
+  $('#shortcuts').innerHTML = '<dt></dt><dd><kbd></kbd></dd>'.repeat(shortcuts.length)
+  $('#questions').innerHTML =
+    '<details><summary><span></span><svg aria-hidden="true"><use href="#chev"/></svg></summary><p></p></details>'.repeat(faq.length)
+}
+
 function photo(index) {
   current = index
-  const [file, title, body] = photos[index]
-  $('#shot').src = './assets/' + file
-  $('#shot').alt = title[lang] + ' · ' + body[lang]
-  $$('#choices button').forEach((button,i) => button.setAttribute('aria-pressed', i === index))
+  const shot = $('#shot')
+  const src = './assets/' + images[index]
+  if (shot.getAttribute('src') !== src) shot.src = src
+  shot.alt = languages[picker.value].photos[index].alt
+  $('#lightbox').setAttribute('aria-label', languages[picker.value].photos[index].title)
+  $('#lightbox img').alt = shot.alt
+  $$('#choices button').forEach((button, i) => button.setAttribute('aria-pressed', i === index))
 }
+
 function translate(code) {
-  lang = code === 'en' ? 1 : 0
-  document.documentElement.lang = lang ? 'en' : 'zh-CN'
-  document.title = get('title')
-  $('meta[name=description]').content = get('intro')
-  $('#lang span').textContent = lang ? '中文' : 'EN'
-  $('#lang').setAttribute('aria-label', lang ? '切换为中文' : 'Switch to English')
-  $$('[data-t]').forEach(el => el.textContent = get(el.dataset.t))
+  picker.value = code
+  const { labels, photos, steps, shortcuts, faq } = languages[code]
+  document.documentElement.lang = code === 'zh' ? 'zh-CN' : code
+  document.title = labels.title
+  $('meta[name=description]').content = labels.description
+  $$('[data-t]').forEach(el => el.textContent = labels[el.dataset.t])
+  $$('[data-alt]').forEach(el => el.alt = labels[el.dataset.alt])
   $$('[data-label]').forEach(el => {
-    el.title = get(el.dataset.label)
+    el.title = labels[el.dataset.label]
     el.setAttribute('aria-label', el.title)
   })
-  $('#choices').innerHTML = photos.map(([,title,description],i) =>
-    `<button type="button"><span>0${i+1}</span><strong>${title[lang]}</strong><small>${description[lang]}</small></button>`).join('')
-  $$('#choices button').forEach((btn,i) => btn.onclick = () => photo(i))
+  $$('#choices button').forEach((button, i) => {
+    button.querySelector('strong').textContent = photos[i].title
+    button.querySelector('small').textContent = photos[i].body
+  })
   photo(current)
-  const {steps, shortcuts, faq} = window.ravenGuide[lang ? 'en' : 'zh']
-  $('#steps').innerHTML = steps.map(({title,body})=>`<li><h3>${title}</h3><p>${body}</p></li>`).join('')
-  $('#shortcuts').innerHTML = shortcuts.map(({label,keys})=>`<dt>${label}</dt><dd><kbd>${keys}</kbd></dd>`).join('')
-  const opened = $$('#questions details').map(d => d.open)
-  $('#questions').innerHTML = faq.map(({q,a},i)=>`<details ${opened[i]?'open':''}><summary>${q}<svg><use href="#chev"/></svg></summary><p>${a}</p></details>`).join('')
+  $$('#steps li').forEach((step, i) => {
+    step.querySelector('h3').textContent = steps[i].title
+    step.querySelector('p').textContent = steps[i].body
+  })
+  $$('#shortcuts dt').forEach((dt, i) => dt.textContent = shortcuts[i].label)
+  $$('#shortcuts kbd').forEach((kbd, i) => kbd.textContent = shortcuts[i].keys)
+  $$('#questions details').forEach((detail, i) => {
+    detail.querySelector('summary span').textContent = faq[i].q
+    detail.querySelector('p').textContent = faq[i].a
+  })
 }
-let chosen = new URLSearchParams(location.search).get('lang')
-try { chosen ||= localStorage.getItem('raven-language') } catch {}
-translate(chosen || (navigator.language.startsWith('zh') ? 'zh' : 'en'))
-$('#lang').onclick = () => {
-  const next = lang ? 'zh' : 'en'
+
+buildGuide()
+translate(preferredLanguage())
+picker.onchange = () => {
+  const next = picker.value
   translate(next)
+  // 两个持久化渠道相互独立。即使禁用存储，也可复制带语言参数的页面链接。
+  try { localStorage.setItem('raven-language', next) } catch { /* 当前页面仍能切换语言。 */ }
   try {
-    localStorage.setItem('raven-language', next)
     const url = new URL(location.href)
     url.searchParams.set('lang', next)
-    history.replaceState(null, '', url)
-  } catch {}
+    history.replaceState(history.state, '', url)
+  } catch { /* 本地文件预览时浏览器可能不允许改写 URL。 */ }
 }
+
 function toggle(open) {
   $('.mobile').setAttribute('aria-expanded', open)
   $('#navigation').classList.toggle('open', open)
@@ -114,3 +119,55 @@ try {
     } catch { fallback() }
   }
 } catch { fallback() }
+
+// 录屏与首屏的 WebGL 示例独立，任一媒体不可用时仍能操作另一处。
+// 只在初次打开时绑定事件，语言切换仅更新说明，不重载媒体或重置播放位置。
+function mountWorkflow() {
+  const video = $('#workflow-video')
+  const gif = $('#workflow-fallback')
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+  let visible = false, userPaused = false, pagePausing = false
+
+  function pause() {
+    if (video.paused) return
+    pagePausing = true
+    video.pause()
+  }
+  function update() {
+    if (video.hidden) return
+    if (!visible || document.hidden) return pause()
+    // 浏览器若限制自动播放，保留原生播放键供用户启动。手动暂停或打开声音后，
+    // 滚回本区也不擅自恢复播放。
+    if (reduced.matches || userPaused || !video.muted || !video.paused) return
+    video.play().catch(error => {
+      if (error.name === 'NotSupportedError') showGIF()
+    })
+  }
+  const observer = typeof IntersectionObserver === 'function'
+    ? new IntersectionObserver(entries => {
+        const entry = entries[entries.length - 1]
+        visible = entry.isIntersecting && entry.intersectionRatio >= 0.2
+        update()
+      }, {threshold: [0, 0.2]})
+    : null
+
+  function showGIF() {
+    // GIF 无法通过原生视频控件暂停。沿用海报和画幅，只有用户直接打开或下载
+    // 才会请求动图，避免同时下载两套大文件，也尊重减少动态效果的设置。
+    observer?.disconnect()
+    pause()
+    video.hidden = true
+    gif.hidden = false
+  }
+  video.addEventListener('error', showGIF)
+  if (video.error || !video.canPlayType?.('video/mp4')) return showGIF()
+  video.addEventListener('play', () => { userPaused = false })
+  video.addEventListener('pause', () => {
+    if (!pagePausing) userPaused = true
+    pagePausing = false
+  })
+  reduced.addEventListener('change', () => reduced.matches ? pause() : update())
+  document.addEventListener('visibilitychange', update)
+  observer?.observe(video)
+}
+mountWorkflow()

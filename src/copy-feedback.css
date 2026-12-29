@@ -1,0 +1,62 @@
+/* 允许较长的译文换行。两个开关都保留原生 checkbox 的键盘操作和焦点框。 */
+.copy-feedback-slot {
+  flex: none;
+  display: grid;
+  gap: 2px;
+  color: #d9dbe1;
+  font-size: 12px;
+  app-region: no-drag;
+}
+.copy-feedback-slot label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 26px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.copy-feedback-slot label:hover { color: #fff; }
+.copy-feedback-slot input {
+  flex: none;
+  accent-color: var(--orange);
+}
+
+/* 高对比度模式下使用系统控件，以免自绘滑块与背景合并。 */
+@media (forced-colors: none) {
+  .copy-feedback-slot input {
+    appearance: none;
+    width: 30px;
+    height: 17px;
+    padding: 3px;
+    border-radius: 9px;
+    background: #535660;
+  }
+  .copy-feedback-slot input::before {
+    content: '';
+    display: block;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #f4f5f8;
+  }
+  .copy-feedback-slot input:checked { background: var(--orange); }
+  .copy-feedback-slot input:checked::before { transform: translateX(13px); background: #282018; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .copy-feedback-slot input::before { transition: transform 110ms ease-out; }
+}
+
+/* 只覆盖窗口，不进入 WebGL 截图，也不阻挡悬浮窗的拖动、缩放或后续点击。
+   动画结束后自动回到底色透明的状态，无需通过定时器隐藏或移除节点。 */
+.copy-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: white;
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .copy-flash { display: none; }
+}

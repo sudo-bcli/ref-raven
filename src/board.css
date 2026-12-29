@@ -61,9 +61,17 @@
 .rb-brand { gap: 9px; font-size: 15px; font-weight: 650; letter-spacing: -.45px; }
 .rb .rb-brand svg { width: 25px; height: 25px; }
 .rb-brand + i { margin-inline: 16px; }
-.rb-title { gap: 8px; margin-right: auto; color: #dedfe5; font-weight: 500; }
+.rb-title { min-width: 0; gap: 8px; margin-right: auto; color: #dedfe5; font-weight: 500; white-space: nowrap; }
+.rb-title [data-rb-text] { overflow: hidden; text-overflow: ellipsis; }
+.rb-title [data-rb-text=shortTitle] { display: none; }
 .rb-title.is-dirty::after { content: ''; width: 5px; height: 5px; background: var(--rb-accent); border-radius: 50%; }
 .rb-count { min-width: 21px; padding: 2px 6px; text-align: center; border-radius: 6px; font-size: 11px; color: #b3b5be; background: #ffffff10; }
+/* 最小窗口仍保留可拖动的标题区域，悬浮窗按钮可通过图标和悬停提示识别。 */
+@media (max-width: 850px) {
+  .rb-overlay span, .rb-title [data-rb-text=title] { display: none; }
+  .rb-title [data-rb-text=shortTitle] { display: inline; }
+  .rb-brand + i { margin-inline: 10px; }
+}
 .rb-top nav { height: 100%; margin-left: 14px; }
 .rb-top nav button { height: 100%; width: 42px; border-radius: 0; }
 .rb-top nav svg { width: 14px; height: 14px; }
@@ -149,6 +157,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  text-align: center;
+  padding: 0 24px;
   background: radial-gradient(ellipse 380px 250px, #191a1f 0%, #191a1ff0 34%, transparent 95%);
   cursor: default;
 }
@@ -179,6 +189,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   pointer-events: none;
 }
 .rb-panel, .rb-progress {
@@ -195,7 +206,14 @@
 .rb-panel .rb-add { color: var(--rb-accent); }
 .rb-panel .rb-percent { width: 52px; font-size: 12px; font-variant-numeric: tabular-nums; }
 .rb-panel [data-action=remove]:hover { color: #ff8585; background: #ff585815; }
-.rb-help { margin-right: 8px; font-size: 12px; color: #9c9eab; text-shadow: 0 1px 6px #000; }
+.rb-help { margin-right: 8px; font-size: 12px; color: #9c9eab; text-align: right; text-shadow: 0 1px 6px #000; }
+/* 小窗口优先保留发送目标和编辑动作。收起文字的按钮仍有完整提示和读屏名称。 */
+@media (max-width: 850px) {
+  .rb-panel .rb-add span, .rb-panel [data-action=arrange] span { display: none; }
+}
+@media (max-width: 730px) {
+  .rb-panel [data-action=edit] span { display: none; }
+}
 .rb-progress {
   position: absolute;
   top: 66px;
@@ -203,7 +221,9 @@
   transform: translateX(-50%);
   gap: 10px;
   padding: 10px 16px;
-  white-space: nowrap;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  overflow-wrap: anywhere;
   pointer-events: none;
 }
 .rb-progress svg { animation: rb-spin 1s linear infinite; color: var(--rb-accent); }
@@ -222,3 +242,22 @@
   border-radius: 14px;
   pointer-events: none;
 }
+
+.rb-confirm {
+  width: min(440px, 90vw);
+  color: inherit;
+  background: #22242a;
+  border: 1px solid var(--rb-line);
+  border-radius: 14px;
+  padding: 20px 22px;
+  box-shadow: 0 10px 36px #0005;
+}
+.rb-confirm::backdrop { background: #08090bb8; }
+.rb-confirm strong { font-size: 16px; }
+.rb-confirm p { color: #c3c3cc; margin: 8px 0 22px; }
+.rb-confirm footer { display: flex; justify-content: flex-end; gap: 10px; }
+.rb-confirm button { padding-inline: 12px; }
+.rb-confirm button[value=cancel] { background: #ffffff10; }
+.rb-confirm button[value=cancel]:hover { background: #ffffff1c; }
+.rb-confirm button[value=discard] { color: #ffadad; }
+.rb-confirm button[value=discard]:hover { background: #ff585815; }

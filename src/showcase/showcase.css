@@ -1,0 +1,139 @@
+/* 展示窗口有独立背景，预览区域内的两张画布始终重合。字幕、按钮和进度都在画幅之外。 */
+#app.showcase {
+  --line: #ffffff14;
+  --quiet: #afb2bf;
+  display: flex;
+  flex-direction: column;
+  background: #17181d;
+  border: 1px solid #ffffff18;
+  font-variant-numeric: tabular-nums;
+}
+.sc-top, .sc-row, .sc-player, .showcase h2, .sc-job { display: flex; align-items: center; gap: 9px; }
+.sc-top {
+  background: #222328;
+  border-bottom: 1px solid var(--line);
+  app-region: drag;
+  height: 54px;
+  flex: none;
+  padding: 0 8px 0 18px;
+  gap: 3px;
+}
+.sc-top strong { font-weight: 600; color: #ffbb71; white-space: nowrap; }
+.sc-slash { margin: 0 8px 0 2px; color: #ffffff50; }
+.sc-name { margin: 0 auto 0 16px; color: var(--quiet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#sc-defaults { font-size: 12px; color: var(--quiet); margin-right: 9px; }
+#sc-defaults:hover { color: #fff; }
+.sc-top button svg { width: 16px; height: 16px; }
+.sc-main { display: grid; flex: 1; min-height: 0; grid-template-columns: minmax(0, 1fr) 300px; }
+.sc-work { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 16px 24px 20px; }
+.sc-hint { text-align: center; font-size: 12px; color: var(--quiet); }
+.sc-space { flex: 1; position: relative; display: grid; place-items: center; min-height: 0; }
+.sc-frame { position: absolute; box-shadow: 0 7px 25px #0003; outline: 1px solid #ffffff13; }
+.sc-frame > canvas { display: block; width: 100%; height: 100%; position: absolute; inset: 0; }
+.sc-frame #sc-model { cursor: grab; touch-action: none; }
+.sc-frame #sc-model.moving { cursor: grabbing; }
+.sc-loading { position: absolute; padding: 6px 14px; background: #131317dd; border-radius: 8px; }
+.showcase.drag-over .sc-space { outline: 2px dashed var(--orange); outline-offset: 5px; }
+.sc-player {
+  align-self: center;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 7px;
+  width: min(100%, 600px);
+  background: #24252b;
+}
+.sc-player input { flex: 1; min-width: 0; }
+.sc-player output { width: 4ch; text-align: right; }
+.sc-player #sc-play { color: #211a12; background: var(--orange); }
+.sc-player #sc-play svg { fill: currentColor; }
+.sc-player #sc-reset { color: var(--quiet); }
+#sc-gizmo { width: 36px; }
+#sc-gizmo svg { width: 20px; height: 20px; }
+#sc-present { color: var(--quiet); font-size: 12px; }
+#sc-present:hover { color: white; }
+/* 录屏保持原窗口边界，重新取景时不拉伸模型。干净预览没有悬浮工具条、标题或鼠标提示。 */
+#app.showcase.presenting { background: #0d0e10; border-color: transparent; cursor: none; }
+.presenting :is(.sc-top, .sc-hint, .sc-player, aside), .presenting + #toast { display: none; }
+.presenting .sc-main { grid-template-columns: 1fr; }
+.presenting .sc-work { padding: 0; }
+.presenting .sc-frame { outline: none; box-shadow: none; }
+.presenting .sc-frame > canvas { pointer-events: none; }
+.presenting .rotation-gizmo, .sc-work[inert] .rotation-gizmo { display: none; }
+.sc-main aside {
+  display: flex;
+  flex-direction: column;
+  background: #202126;
+  border-left: 1px solid var(--line);
+  min-height: 0;
+}
+.sc-inspector { overflow: auto; flex: 1; scrollbar-width: thin; scrollbar-color: #595c66 transparent; }
+.sc-inspector section { padding: 19px 20px; display: flex; flex-direction: column; gap: 11px; }
+.sc-inspector section + section { border-top: 1px solid var(--line); }
+.showcase h2 { font-size: 14px; font-weight: 600; margin: 0 0 2px; }
+.showcase h2 svg { width: 17px; height: 17px; color: var(--orange); }
+.sc-row { justify-content: space-between; }
+.sc-row > span, .sc-selects label { color: #c4c6d0; }
+.sc-row output { color: #ffc282; }
+.sc-presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
+.sc-swatch {
+  height: 43px;
+  border: 1px solid #ffffff22;
+  border-radius: 8px;
+  padding: 0;
+  overflow: hidden;
+  position: relative;
+  cursor: pointer;
+}
+.sc-swatch canvas { width: 100%; height: 100%; }
+.sc-color { display: grid; place-items: center; }
+.sc-color input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; }
+.sc-color svg { pointer-events: none; color: white; filter: drop-shadow(0 1px 3px #000a); }
+.sc-swatch:hover, .sc-swatch:focus-within { outline: 1px solid white; }
+.sc-swatch.selected, .sc-swatch[aria-pressed=true] { outline: 2px solid var(--orange); outline-offset: 2px; }
+.sc-image-row, .sc-export-row { display: flex; gap: 8px; align-items: center; }
+#sc-image { border: 1px dashed #ffffff42; height: 36px; flex: 1; min-width: 0; }
+#sc-forget { color: var(--quiet); }
+#sc-forget:hover { color: #ffa999; }
+#sc-image span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#sc-image[aria-pressed=true], #sc-image:hover { border-color: var(--orange); color: var(--orange); }
+#sc-duration { width: 100%; margin: 0; }
+.sc-segment { display: flex; align-items: stretch; gap: 3px; border-radius: 8px; background: #15161a; padding: 3px; }
+.sc-segment button { height: 28px; border-radius: 6px; flex: 1; font-size: 12px; padding: 0 9px; color: #bec0cb; }
+.sc-segment [aria-pressed=true] { color: #ffbd74; background: #453529; }
+/* 各轴沿用旋转环的高亮颜色。选中项同时增加实色底，便于辨识当前轴。 */
+.sc-axes { flex: none; }
+.sc-axes [data-axis="x"] { --axis-color: #ff8998; }
+.sc-axes [data-axis="y"] { --axis-color: #aeff73; }
+.sc-axes [data-axis="z"] { --axis-color: #81c5ff; }
+.sc-axes button { color: var(--axis-color); min-width: 40px; font-weight: 650; }
+.sc-axes [aria-pressed=true] { background: var(--axis-color); color: #15161a; }
+.sc-segment [data-dir] { min-width: 51px; }
+.sc-segment [data-dir] svg { width: 16px; height: 16px; }
+.sc-formats button { font-weight: 600; font-size: 13px; }
+.sc-selects { display: grid; grid-template-columns: 1.25fr 1fr; gap: 10px; }
+.sc-selects label { display: grid; gap: 5px; font-size: 12px; }
+.sc-selects select {
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  width: 100%;
+  font: inherit;
+  font-size: 13px;
+  padding: 6px 8px;
+  background: #2b2d34;
+  color: white;
+  cursor: pointer;
+}
+.sc-save { border-top: 1px solid var(--line); padding: 16px 20px; }
+#sc-export { flex: 1; height: 41px; font-size: 14px; }
+#sc-png { height: 41px; background: #ffffff0b; border: var(--border); padding-inline: 12px; }
+#sc-png:hover { background: #ffffff18; }
+.showcase button:disabled, .showcase [inert] .sc-player { opacity: .52; cursor: default; }
+.sc-job { flex-direction: column; gap: 7px; }
+.sc-job > * { width: 100%; }
+.sc-job progress { accent-color: var(--orange); height: 7px; }
+#sc-cancel { background: #ffffff0e; height: 29px; }
+#sc-cancel:hover { background: #ffffff1e; }
+@media (max-height: 720px) {
+  .sc-inspector section { gap: 8px; padding-block: 13px; }
+  .sc-save { padding-block: 11px; }
+}

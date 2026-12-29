@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; frame-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0a1426">
   <meta name="description" content="Ref Raven 是一款供 Windows 画师使用的透明 3D 参考窗与多图参考板。在线旋转示例模型，学习在 Krita 中粘贴透明 PNG 与描图。">
@@ -32,7 +33,18 @@
         <a href="#guide" data-t="guide">使用指南</a><a href="#faq" data-t="faq">常见问题</a>
       </nav>
       <div class="nav-end">
-        <button class="lang" id="lang" type="button" aria-label="Switch to English"><svg><use href="#globe"/></svg><span>EN</span></button>
+        <label class="lang">
+          <svg aria-hidden="true"><use href="#globe"/></svg>
+          <select id="lang" data-label="language" aria-label="网站语言">
+            <option value="zh" lang="zh-CN">简体中文</option>
+            <option value="ja" lang="ja">日本語</option>
+            <option value="en" lang="en">English</option>
+            <option value="ko" lang="ko">한국어</option>
+            <option value="es" lang="es">Español</option>
+            <option value="ru" lang="ru">Русский</option>
+          </select>
+          <svg aria-hidden="true"><use href="#chev"/></svg>
+        </label>
         <a class="home" href="https://sudo-bcli.github.io/"><span data-t="home">个人主页</span><svg><use href="#out"/></svg></a>
         <button class="mobile" aria-controls="navigation" aria-expanded="false" data-label="menu"><svg viewBox="0 0 24 24"><path d="M2 6h20M2 12h20M2 18h20"/></svg></button>
       </div>
@@ -42,15 +54,15 @@
     <section class="hero">
       <div class="wrap intro">
         <div class="copy">
-          <div class="kicker"><i></i> 3D REFERENCE TOOL</div>
+          <div class="kicker"><i></i><span data-t="tool">3D 绘画参考工具</span></div>
           <h1>Ref Raven<span>.</span></h1>
           <h2 data-t="tagline">把 3D 参考叠在画布上</h2>
           <p data-t="intro">拖入模型，转到合适的角度。复制透明 PNG 到 Krita，或锁定悬浮窗，直接沿着轮廓描线。</p>
           <div class="cta">
-            <a class="btn primary" href="https://github.com/sudo-bcli/ref-raven/releases/download/v0.1.0/Ref-Raven-0.1.0-windows-x64.zip"><svg><use href="#win"/></svg><span data-t="download">下载 Windows 版</span><svg class="small"><use href="#save"/></svg></a>
+            <a class="btn primary" href="https://github.com/sudo-bcli/ref-raven/releases/download/v1.0.0/Ref-Raven-1.0.0-windows-x64.zip"><svg><use href="#win"/></svg><span data-t="download">下载 Windows 版</span><svg class="small"><use href="#save"/></svg></a>
             <a class="btn" href="https://github.com/sudo-bcli/ref-raven"><svg><use href="#github"/></svg><span data-t="source">查看源码</span></a>
           </div>
-          <div class="meta">v0.1.0 <b>/</b> Windows x64 <b>/</b> ZIP · 148 MiB</div>
+          <div class="meta">v1.0.0 <b>/</b> Windows x64 <b>/</b> ZIP</div>
         </div>
         <div class="demo" id="demo">
           <div class="field">
@@ -58,7 +70,7 @@
             <div class="marker"><b></b><span data-t="live">实时预览</span></div>
             <span class="id">RF–01</span>
             <canvas id="case" data-label="canvas"></canvas>
-            <img id="fallback" src="./assets/overlay.png" alt="Ref Raven" hidden>
+            <img id="fallback" src="./assets/overlay.png" data-alt="fallback" alt="Ref Raven 悬浮窗中的示例箱子" hidden>
             <span class="hint"><svg><use href="#move"/></svg><span data-t="drag">拖动箱子，试试不同角度</span></span>
           </div>
           <div class="controls">
@@ -74,13 +86,36 @@
             </div>
             <button id="export" data-label="export"><svg><use href="#save"/></svg>PNG</button>
           </div>
-          <p class="error" role="status" hidden data-t="error">当前浏览器无法启动 3D 预览，以下是应用截图。</p>
+          <p class="error" role="status" hidden data-t="error">当前浏览器无法启动 3D 预览，已切换为应用截图。</p>
         </div>
       </div>
     </section>
     <section id="features" class="wrap section">
-      <div class="kicker"><i></i> WORKSPACE</div>
+      <div class="kicker"><i></i><span data-t="workspace">工作区</span></div>
       <h2 data-t="featureTitle">从摆放参考到落笔</h2>
+      <figure class="workflow" id="workflow">
+        <div class="workflow-player">
+          <video id="workflow-video" width="1920" height="1200" controls muted playsinline loop preload="none"
+            src="./assets/ref-raven-workflow.mp4" poster="./assets/ref-raven-workflow.jpg"
+            aria-labelledby="workflow-title" aria-describedby="workflow-description"></video>
+          <a id="workflow-fallback" href="./assets/ref-raven-workflow.gif" target="_blank" rel="noopener" hidden>
+            <img src="./assets/ref-raven-workflow.jpg" loading="lazy" width="1920" height="1200" alt="">
+            <span><span data-t="workflowOpen">打开 GIF</span><svg aria-hidden="true"><use href="#out"/></svg></span>
+          </a>
+        </div>
+        <figcaption>
+          <span class="workflow-build" data-t="workflowBuild">15 秒操作实录</span>
+          <h3 id="workflow-title" data-t="workflowTitle">把乌鸦放进 Krita 画布</h3>
+          <p id="workflow-description" data-t="workflowDescription">在资产库里依次选取探险箱、长矛和乌鸦。绕 Y 轴转好角度，复制透明 PNG。在 Krita 按 Ctrl+V 粘贴为新图层，再调整大小和位置。</p>
+          <div class="workflow-links">
+            <a href="./assets/ref-raven-workflow.mp4" download><svg aria-hidden="true"><use href="#save"/></svg><span data-t="workflowMP4">下载 MP4</span></a>
+            <div>
+              <a href="./assets/ref-raven-workflow.gif" download><svg aria-hidden="true"><use href="#save"/></svg><span data-t="workflowGIF">下载 GIF</span></a>
+              <a href="./assets/ref-raven-workflow.gif" target="_blank" rel="noopener" data-label="workflowOpen" aria-label="打开 GIF"><svg aria-hidden="true"><use href="#out"/></svg></a>
+            </div>
+          </div>
+        </figcaption>
+      </figure>
       <div class="gallery">
         <div id="choices"></div>
         <button id="preview" class="screen" data-label="enlarge"><img id="shot" alt="" src="./assets/overlay.png"><span><svg><use href="#expand"/></svg></span></button>
@@ -89,10 +124,11 @@
     <section id="install" class="band">
       <div class="wrap section split">
         <div>
-          <div class="kicker"><i></i> GET STARTED</div>
+          <div class="kicker"><i></i><span data-t="start">开始使用</span></div>
           <h2 data-t="install">下载安装</h2>
           <p data-t="requirements">Windows x64 · 需要支持 WebGL 2 的显卡驱动。</p>
-          <a class="text-link" href="https://github.com/sudo-bcli/ref-raven/releases/tag/v0.1.0"><span data-t="release">查看 GitHub Release</span><svg><use href="#out"/></svg></a>
+          <p class="version-note" data-t="versionNote">Ref Raven v1.0.0 正式版支持六种语言，点击顶栏地球图标即可切换。在「显示设置」里可自定义快捷键，选择 Blender、Maya 或 3ds Max 操作预设。</p>
+          <a class="text-link" href="https://github.com/sudo-bcli/ref-raven/releases/tag/v1.0.0"><span data-t="release">查看 GitHub Release</span><svg><use href="#out"/></svg></a>
         </div>
         <div class="install-notes">
           <h3 data-t="portable">解压后直接运行</h3>
@@ -108,12 +144,12 @@ npm start</code></pre>
       </div>
     </section>
     <section id="guide" class="wrap section">
-      <div class="kicker"><i></i> QUICK GUIDE</div>
+      <div class="kicker"><i></i><span data-t="quick">快速上手</span></div>
       <h2 data-t="guideTitle">第一次在 Krita 中使用</h2>
-      <div class="guide"><ol id="steps"></ol><aside><h3 data-t="hotkeys">快捷键速查</h3><dl id="shortcuts"></dl></aside></div>
+      <div class="guide"><ol id="steps"></ol><aside><h3 data-t="hotkeys">默认快捷键</h3><dl id="shortcuts"></dl></aside></div>
     </section>
     <section id="faq" class="wrap section split">
-      <div><div class="kicker"><i></i> FAQ</div><h2 data-t="faq">常见问题</h2></div>
+      <div><div class="kicker"><i></i><span data-t="help">帮助</span></div><h2 data-t="faq">常见问题</h2></div>
       <div id="questions"></div>
     </section>
   </main>
